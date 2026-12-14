@@ -7,6 +7,9 @@ FSM:
     Velocity:
       id: 3
       type: RLBase
+    TrafficDirect:
+      id: 4
+      type: TrafficDirect
 
 
   Passive:
@@ -62,6 +65,40 @@ FSM:
   Velocity:
     transitions: 
       Passive: LT + B.on_pressed
+      TrafficDirect: RB + A.on_pressed
 
     policy_dir: config/policy/velocity
+
+  TrafficDirect:
+    transitions:
+      Passive: LT + B.on_pressed
+      Velocity: RT + A.on_pressed
+    
+    motion_dt: 0.0666667
+    motion_files:
+      # - config/motions_2/gesture1_stop_seg000_f0077_f0127_padL10R10_core0087-0117.csv
+      # - config/motions_2/gesture2_forward_seg000_f0177_f0252_padL10R10_core0187-0242.csv
+      # - config/motions_2/gesture3_left_turn_seg000_f0300_f0390_padL10R10_core0310-0380.csv
+      # - config/motions_2/gesture4_left_turn_waiting_seg000_f0427_f0496_padL10R10_core0437-0486.csv
+      # - config/motions_2/gesture5_right_turn_seg000_f0562_f0656_padL10R10_core0572-0646.csv
+      # - config/motions_2/gesture6_lane_changing_seg000_f0693_f0781_padL10R10_core0703-0771.csv
+      # - config/motions_2/gesture7_slow_down_seg000_f0806_f0881_padL10R10_core0816-0871.csv
+      # - config/motions_2/gesture8_pull_over_seg000_f0950_f1031_padL10R10_core0960-1021.csv
+
+      # - config/motions/2/gesture6_lane_changing_seg000_f0682_f0781_pad30_core0703-0771.csv
+      # - config/motions/2/gesture6_lane_changing_seg001_f4991_f5106_pad30_core5016-5096.csv
+      # - config/motions/1/gesture6_lane_changing_seg000_f0682_f0791_pad30_core0703-0771.csv
+      # - config/motions/1/gesture6_lane_changing_seg001_f4991_f5126_pad30_core5016-5096.csv
+      # - config/motions/gesture6_lane_changing_seg001_f4986_f5126_pad30_core5016-5096.csv
+
+      
+      - config/motions/gesture1_stop_seg000_f0057_f0147_pad30_core0087-0117.csv
+      - config/motions/gesture2_forward_seg000_f0157_f0272_pad30_core0187-0242.csv
+      - config/motions/gesture3_left_turn_seg000_f0280_f0410_pad30_core0310-0380.csv
+      - config/motions/gesture4_left_turn_waiting_seg000_f0407_f0516_pad30_core0437-0486.csv
+      - config/motions/gesture5_right_turn_seg000_f0542_f0676_pad30_core0572-0646.csv
+      # - config/motions/gesture6_lane_changing_seg000_f0673_f0801_pad30_core0703-0771.csv
+      - config/motions_2/gesture6_lane_changing_seg000_f0693_f0781_padL10R10_core0703-0771.csv
+      - config/motions/gesture7_slow_down_seg000_f0786_f0901_pad30_core0816-0871.csv
+      - config/motions/gesture8_pull_over_seg000_f0930_f1051_pad30_core0960-1021.csv
 

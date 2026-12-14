@@ -210,6 +210,12 @@ sudo make install
 cd deploy/robots/g1
 mkdir build && cd build
 cmake .. && make
+
+
+cd deploy/robots/g1_loco
+mkdir -p build && cd build
+cmake ..
+make -j$(nproc)
 ```
 
 #### 4.5 部署
