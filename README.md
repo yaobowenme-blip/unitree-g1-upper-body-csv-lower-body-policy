@@ -1,3 +1,15 @@
+# Unitree G1 上肢 CSV · 下肢 Policy · 上下肢解耦
+
+基于 Unitree G1 和 MjLab 的上下肢解耦控制项目。上肢通过 CSV 播放交通手势，下肢通过强化学习 policy 控制步态。带腰部的版本由策略同时控制下肢和腰部，上肢继续由 CSV 驱动。
+
+Upper-body CSV playback and a lower-body reinforcement learning policy for decoupled upper/lower-body control on Unitree G1, with training in MjLab and deployment through ONNX Runtime.
+
+- [版本记录](VERSIONS.md)覆盖上肢水平、上肢下垂、CSV 部署、联动组件、四动作和五动作六个快照。
+- [五动作部署配置](deploy/robots/g1_loco_traffic_waist/config/config.yaml)引用对应的 [动作 CSV](deploy/robots/g1_loco_traffic_waist/config/gesture_csv)和 ONNX 策略。
+- [五动作训练记录](artifacts/g1-traffic-waist-five/)包含最终 `.pt` 权重和训练参数。[中文使用说明](README_zh.md)包含仿真部署入口。
+
+---
+
 # Unitree RL Mjlab
 
 
