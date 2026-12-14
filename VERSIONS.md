@@ -5,7 +5,8 @@
 | 标签 | 原始时间 | 阶段 | 记录 |
 | --- | --- | --- | --- |
 | `v1-arms-level` | 2026-07-28 | 上肢水平与 12DoF 下肢步态 | 采用备份目录。上肢锁定系数为 10.0。原记录注明 play 和部署仿真跑通。 |
+| `v2-arms-down` | 2026-07-28 | 上肢下垂与小碎步 | 保留本版和上一版 ONNX。原记录注明 play 和部署仿真跑通。 |
 
-本提交来源为当时项目工作区中的 `backup/unitree_rl_mjlab_lower-locomotion_上肢水平/unitree_rl_mjlab_lower-locomotion`。
+本提交来源为当时项目工作区中的 `backup/unitree_rl_mjlab_lower-locomotion_上肢下垂_小碎步/unitree_rl_mjlab_lower-locomotion`。
 
 仓库保留各阶段的项目源码、许可证、必要的资源、上肢 CSV 和部署 ONNX。生成的训练和部署日志、编辑器缓存、构建目录及录屏保存在原来的备份中。原记录中的仿真与实机结果来自历史记录。

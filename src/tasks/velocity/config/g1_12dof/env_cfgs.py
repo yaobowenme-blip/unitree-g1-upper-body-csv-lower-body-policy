@@ -13,6 +13,8 @@ from mjlab.sensor import ContactMatch, ContactSensorCfg, RayCastSensorCfg
 from mjlab.tasks.velocity import mdp
 from mjlab.tasks.velocity.mdp import UniformVelocityCommandCfg
 from src.tasks.velocity.velocity_env_cfg import make_velocity_env_cfg
+from src.tasks.velocity.mdp import hold_joint_pos_targets_to_default
+from mjlab.managers.scene_entity_config import SceneEntityCfg
 
 
 # 粗糙地面
@@ -127,6 +129,13 @@ def unitree_g1_12dof_rough_env_cfg(play:bool = False)->ManagerBasedRlEnvCfg:
     joint_pos_action.actuator_names=G1_LEG_ACTUATOR_EXPR
     joint_pos_action.scale = G1_LEG_ACTION_SCALE
 
+    # 设置reset的时候，上肢的默认角度
+    cfg.events["hold_default_joint_targets"] = EventTermCfg(
+        func=hold_joint_pos_targets_to_default,
+        mode="reset",
+        params={"asset_cfg": SceneEntityCfg("robot")},
+    )
+
     # view 或者play 时，相机跟这 torso_link走，这样就能一直看到robot
     cfg.viewer.body_name = "torso_link"
 
@@ -227,6 +236,11 @@ def unitree_g1_12dof_rough_env_cfg(play:bool = False)->ManagerBasedRlEnvCfg:
                 cfg.scene.terrain.terrain_generator.num_cols = 5
                 cfg.scene.terrain.terrain_generator.num_rows = 5
                 cfg.scene.terrain.terrain_generator.border_width = 10.0
+
+                cfg.sim.nconmax = None
+        
+        cfg.events.pop("base_com", None)
+        # cfg.events.pop("encoder_bias", None)  # 模拟关节编码器零位误差。启动时给各关节随机加一点偏置
 
     return cfg
 

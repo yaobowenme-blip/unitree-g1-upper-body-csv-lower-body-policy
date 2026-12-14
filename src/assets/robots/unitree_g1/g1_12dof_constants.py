@@ -36,7 +36,7 @@ def get_spec() -> mujoco.MjSpec:
   spec.assets = get_assets(spec.meshdir)
   return spec
 
-UPPER_BODY_LOCK_KF = 10.0
+UPPER_BODY_LOCK_KF = 1.0
 
 ##
 # Actuator config.
@@ -263,6 +263,9 @@ HOME_KEYFRAME_LOCO = EntityCfg.InitialStateCfg(
     ".*_hip_pitch_joint": -0.1,
     ".*_knee_joint": 0.3,
     ".*_ankle_pitch_joint": -0.2,
+    ".*_elbow_joint":1.4,
+    "left_shoulder_roll_joint":0.18,
+    "right_shoulder_roll_joint":-0.18,
   },
   joint_vel={".*": 0.0},
 )

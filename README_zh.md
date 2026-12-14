@@ -44,6 +44,8 @@ Mjlab 结合了 [Isaac Lab](https://github.com/isaac-sim/IsaacLab) 的成熟高�
 ```bash
 python scripts/train.py Unitree-G1-Flat --env.scene.num-envs=4096
 
+python scripts/train.py Unitree-G1-12Dof-Flat --env.scene.num-envs=4096
+
 python scripts/train.py Unitree-G1-12Dof-Flat \
   --agent.resume True \
   --agent.load-run 2026-07-20_19-14-49 \
@@ -132,9 +134,15 @@ python scripts/train.py Unitree-G1-Tracking-No-State-Estimation --motion_file=sr
 ```bash
 python scripts/play.py Unitree-G1-Flat --checkpoint_file=logs/rsl_rl/g1_velocity/2026-07-08_08-03-35/model_10000.pt
 
-python scripts/play_keyboard.py Unitree-G1-12Dof-Flat --checkpoint_file=logs/rsl_rl/g1_12dof_velocity/2026-07-21_12-02-31/model_29999.pt
+python scripts/play_keyboard.py Unitree-G1-12Dof-Flat --checkpoint_file=logs/rsl_rl/g1_12dof_velocity/2026-07-22_15-30-48/model_30000.pt
 
+2026-07-20_19-14-49
 
+2026-07-21_12-02-31
+
+2026-07-22_15-30-48   model_30000
+
+2026-07-27_19-06-25
 ```
 
 查看动作模仿训练效果：
