@@ -3,6 +3,8 @@
 #include "FSM/State_FixStand.h"
 #include "FSM/State_RLBase.h"
 #include "State_TrafficDirect.h"
+#include "State_TrafficStand.h"
+#include "State_TrafficLoco.h"
 
 std::unique_ptr<LowCmd_t> FSMState::lowcmd = nullptr;
 std::shared_ptr<LowState_t> FSMState::lowstate = nullptr;
@@ -50,6 +52,8 @@ int main(int argc, char** argv)
     std::cout << "Press [L2 + Up] to enter FixStand mode.\n";
     std::cout << "And then press [R2 + A] to start Velocity control.\n";
     std::cout << "And then press [RB + A] to start TrafficDirect control.\n";
+    std::cout << "FixStand mode press [RB + Y] to start TrafficStand control.\n";
+    std::cout << "Velocity mode press [RB + X] to start TrafficLoco control.\n";
 
     while (true)
     {

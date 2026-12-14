@@ -10,6 +10,12 @@ FSM:
     TrafficDirect:
       id: 4
       type: TrafficDirect
+    TrafficStand:
+      id: 5
+      type: TrafficStand
+    TrafficLoco:
+      id: 6
+      type: TrafficLoco
 
 
   Passive:
@@ -35,7 +41,7 @@ FSM:
     transitions: 
       Passive: LT + B.on_pressed
       Velocity: RT + A.on_pressed
-
+      TrafficStand: RB + Y.on_pressed
     kp: [
       100,100,100,150,40,40,
       100,100,100,150,40,40,
@@ -66,7 +72,8 @@ FSM:
     transitions: 
       Passive: LT + B.on_pressed
       TrafficDirect: RB + A.on_pressed
-
+      TrafficStand: RB + Y.on_pressed
+      TrafficLoco: RB + X.on_pressed
     policy_dir: config/policy/velocity
 
   TrafficDirect:
@@ -98,6 +105,62 @@ FSM:
       - config/motions/gesture4_left_turn_waiting_seg000_f0407_f0516_pad30_core0437-0486.csv
       - config/motions/gesture5_right_turn_seg000_f0542_f0676_pad30_core0572-0646.csv
       # - config/motions/gesture6_lane_changing_seg000_f0673_f0801_pad30_core0703-0771.csv
+      - config/motions_2/gesture6_lane_changing_seg000_f0693_f0781_padL10R10_core0703-0771.csv
+      - config/motions/gesture7_slow_down_seg000_f0786_f0901_pad30_core0816-0871.csv
+      - config/motions/gesture8_pull_over_seg000_f0930_f1051_pad30_core0960-1021.csv
+  
+  TrafficStand:
+    transitions:
+      Passive: LT + B.on_pressed
+      FixStand: RT + A.on_pressed   
+
+    stand_pos:   # 可选；不写则用 FixStand.qs 最后一帧
+      [ -0.1, 0,0,0.3,-0.2,0,
+        -0.1, 0,0,0.3,-0.2,0,
+        0, 0, 0,
+        0,0.18,0,1.4,0,0,0,
+        0,-0.18,0,1.4,0,0,0
+      ]
+    kp: [
+      100,100,100,150,40,40,
+      100,100,100,150,40,40,
+      200,200,200,
+      40,40,40,40,40,40,40,
+      40,40,40,40,40,40,40,
+    ]
+    kd: [
+      2,2,2,4,2,2,
+      2,2,2,4,2,2,
+      5,5,5,
+      10,10,10,10,2,2,2,
+      10,10,10,10,2,2,2,
+    ]
+    motion_dt: 0.0666667
+    arm_joint_ids: [15,16,17,18,19,20,21,22,23,24,25,26,27,28]
+    motion_files:
+      - config/motions/gesture1_stop_seg000_f0057_f0147_pad30_core0087-0117.csv
+      - config/motions/gesture2_forward_seg000_f0157_f0272_pad30_core0187-0242.csv
+      - config/motions/gesture3_left_turn_seg000_f0280_f0410_pad30_core0310-0380.csv
+      - config/motions/gesture4_left_turn_waiting_seg000_f0407_f0516_pad30_core0437-0486.csv
+      - config/motions/gesture5_right_turn_seg000_f0542_f0676_pad30_core0572-0646.csv
+      - config/motions_2/gesture6_lane_changing_seg000_f0693_f0781_padL10R10_core0703-0771.csv
+      - config/motions/gesture7_slow_down_seg000_f0786_f0901_pad30_core0816-0871.csv
+      - config/motions/gesture8_pull_over_seg000_f0930_f1051_pad30_core0960-1021.csv
+  
+  TrafficLoco:
+    transitions:
+      Passive: LT + B.on_pressed
+      FixStand: RT + A.on_pressed   
+
+    policy_dir: config/policy/velocity
+    motion_dt: 0.0666667
+    arm_joint_ids: [15,16,17,18,19,20,21,22,23,24,25,26,27,28]
+    motion_files:
+      - config/motions/gesture1_stop_seg000_f0057_f0147_pad30_core0087-0117.csv
+      - config/motions/gesture2_forward_seg000_f0157_f0272_pad30_core0187-0242.csv
+      - config/motions/gesture3_left_turn_seg000_f0280_f0410_pad30_core0310-0380.csv
+      - config/motions/gesture4_left_turn_waiting_seg000_f0407_f0516_pad30_core0437-0486.csv
+      - config/motions/gesture5_right_turn_seg000_f0542_f0676_pad30_core0572-0646.csv
       - config/motions_2/gesture6_lane_changing_seg000_f0693_f0781_padL10R10_core0703-0771.csv
       - config/motions/gesture7_slow_down_seg000_f0786_f0901_pad30_core0816-0871.csv
       - config/motions/gesture8_pull_over_seg000_f0930_f1051_pad30_core0960-1021.csv

@@ -20,9 +20,9 @@ default_joint_pos: [-0.1,0,0,0.3,-0.2,0,
 commands:
   base_velocity:
     ranges:
-      lin_vel_x: [-0.15, 0.25]
-      lin_vel_y: [-0.15, 0.25]
-      ang_vel_z: [-0.25, 0.25]
+      lin_vel_x: [-0.5, 1]
+      lin_vel_y: [-0.5, 1]
+      ang_vel_z: [-0.5, 0.5]
       heading: null
 actions:
   JointPositionAction:
