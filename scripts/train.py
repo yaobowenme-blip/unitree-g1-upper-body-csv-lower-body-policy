@@ -89,6 +89,11 @@ def run_train(task_id: str, cfg: TrainConfig, log_dir: Path) -> None:
   if rank == 0:
     print(f"[INFO] Logging experiment in directory: {log_dir}")
 
+  # Let TrafficLocoController write motion_id map / sample counts into this run's log dir.
+  traffic_evt = cfg.env.events.get("traffic_loco_control")
+  if traffic_evt is not None:
+    traffic_evt.params["motion_id_log_dir"] = str(log_dir)
+
   env = ManagerBasedRlEnv(
     cfg=cfg.env, device=device, render_mode="rgb_array" if cfg.video else None
   )

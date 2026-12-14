@@ -33,6 +33,11 @@ State_TrafficStand::State_TrafficStand(int state_mode, std::string state_string)
 
 void State_TrafficStand::enter()
 {
+    step_id_ = 0;
+    logger_.open(param::proj_dir / "logs",
+                 /*obs_term_names=*/{},
+                 /*session_prefix=*/"traffic_stand");
+
     for (int i = 0; i < kNumJoints; ++i) {
         auto& m = lowcmd->msg_.motor_cmd()[i];
         m.kp() = kp_[i];
@@ -50,6 +55,11 @@ void State_TrafficStand::enter()
     arm_player_.reset(default_arm);
 }
 
+void State_TrafficStand::exit()
+{
+    logger_.close();
+}
+
 void State_TrafficStand::run()
 {
     // 1) 先铺全身底图（含默认臂）
@@ -60,4 +70,16 @@ void State_TrafficStand::run()
     // 2) 再盖手臂层
     arm_player_.update();
     arm_player_.apply_to_cmd(*lowcmd);
+
+    // 3) 写日志（无 policy / obs，与 TrafficLoco 同格式）
+    if (logger_.is_open() && lowstate) {
+        TrafficLocoLogSnapshot snapshot;
+        snapshot.step_id = ++step_id_;
+        snapshot.fsm_state = "TrafficStand";
+        snapshot.arm_phase = arm_player_.arm_phase();
+        snapshot.arm_motion_name = arm_player_.current_motion_name();
+
+        std::lock_guard<std::mutex> state_lock(lowstate->mutex_);
+        logger_.write_row(snapshot, *lowcmd, *lowstate);
+    }
 }

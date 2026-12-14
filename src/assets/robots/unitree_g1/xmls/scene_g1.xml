@@ -367,6 +367,9 @@
     <accelerometer name="imu_acc" site="imu" />
     <framepos name="frame_pos" objtype="site" objname="imu" />
     <framelinvel name="frame_vel" objtype="site" objname="imu" />
+
+    <!-- 20260908添加，为了在sim中得到 torso的gyro -->
+    <gyro name="torso_imu_gyro" site="imu_in_torso" />
   </sensor>
 
   <!-- setup scene -->

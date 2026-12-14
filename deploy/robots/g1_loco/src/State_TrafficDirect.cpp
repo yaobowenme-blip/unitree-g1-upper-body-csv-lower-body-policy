@@ -206,21 +206,21 @@ std::vector<float> State_TrafficDirect::sample_arm_q(float t) const
 void State_TrafficDirect::run()
 {
     handle_inputs();
+    const double now = (double)unitree::common::GetCurrentTimeMillisecond() * 1e-3;
 
     std::vector<float> q = stand_q_;  // 腰和腿
     std::vector<float> arm = hold_arm_q_;
 
     if (phase_ == Phase::Playing && !motions_.empty())
     {
-     double now = (double)unitree::common::GetCurrentTimeMillisecond() * 1e-3;
      float t = (float)(now - t0_);
      const float dur = motions_[current_idx_].duration();
      
      if(t >=dur){
-        arm = motions_[current_idx_].frames.back();
-        hold_arm_q_ = arm;
+        hold_arm_q_.assign(stand_q_.begin() + kArmBegin,
+                           stand_q_.begin() + kArmBegin + kArmDof);
+        arm = hold_arm_q_;
         phase_ = Phase::Idle;
-        spdlog::info("TrafficDirect: play '{}' done", motions_[current_idx_].name);
      }else{
         arm = sample_arm_q(t);
      }

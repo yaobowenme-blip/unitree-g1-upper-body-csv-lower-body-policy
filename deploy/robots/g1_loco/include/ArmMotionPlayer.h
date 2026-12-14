@@ -26,6 +26,8 @@ public:
     const std::vector<int>& arm_joint_ids() const { return arm_joint_ids_; }
     const std::vector<float>& arm_q() const { return arm_q_; }
     bool empty() const { return motions_.empty(); }
+    std::string arm_phase() const { return phase_ == Phase::Playing ? "playing" : "idle"; }
+    std::string current_motion_name() const;
 private:
     struct MotionClip
     {
@@ -51,6 +53,7 @@ private:
     int current_idx_ = 0;
     Phase phase_ = Phase::Idle;
     double t0_ = 0.0;
+    std::vector<float> default_arm_q_;
     std::vector<float> hold_arm_q_;
     std::vector<float> arm_q_;
     std::string log_tag_ = "ArmMotion";

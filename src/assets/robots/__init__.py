@@ -33,6 +33,18 @@ from .unitree_g1.g1_12dof_constants import (
 from .unitree_g1.g1_12dof_constants import (
   G1_LEG_ACTUATOR_EXPR as G1_LEG_ACTUATOR_EXPR,
 )
+from .unitree_g1.g1_loco_traffic_constants import (
+  get_g1_loco_traffic_robot_cfg as get_g1_loco_traffic_robot_cfg,
+)
+from .unitree_g1.g1_loco_traffic_waist_constants import (
+  G1_LEG_WAIST_ACTION_SCALE as G1_LEG_WAIST_ACTION_SCALE,
+)
+from .unitree_g1.g1_loco_traffic_waist_constants import (
+  G1_LEG_WAIST_ACTUATOR_EXPR as G1_LEG_WAIST_ACTUATOR_EXPR,
+)
+from .unitree_g1.g1_loco_traffic_waist_constants import (
+  get_g1_loco_traffic_waist_robot_cfg as get_g1_loco_traffic_waist_robot_cfg,
+)
 from .unitree_r1.r1_constants import (
   R1_ACTION_SCALE as R1_ACTION_SCALE,
 )

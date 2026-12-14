@@ -210,9 +210,8 @@ def unitree_g1_12dof_rough_env_cfg(play:bool = False)->ManagerBasedRlEnvCfg:
         params={"sensor_name": self_collision_cfg.name, "force_threshold": 10.0},
     )
 
-    # 解决小碎步问题
-    cfg.rewards["foot_gait"].params["period"] = 0.85  # 步态周期
-    cfg.rewards["feet_air_time"].params["target_height"] = 0.05  # 脚抬高目标高度
+    # 8月18日修改，stand_still奖励函数只控下肢
+    cfg.rewards["stand_still"].params["asset_cfg"].joint_names = G1_LEG_ACTUATOR_EXPR
 
     # 演示覆盖
     if play:

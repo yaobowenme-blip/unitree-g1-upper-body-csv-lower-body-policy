@@ -88,6 +88,10 @@ protected:
     int secondary_imu_gyro_adr_ = -1;
     int secondary_imu_acc_adr_ = -1;
 
+    // 20260908添加，为了在sim中得到 torso的gyro
+    int torso_imu_gyro_adr_ = -1;
+
+
     std::shared_ptr<unitree::common::UnitreeJoystick> joystick = nullptr;
 
     void _check_sensor()
@@ -144,6 +148,12 @@ protected:
         sensor_id = mj_name2id(mj_model_, mjOBJ_SENSOR, "secondary_imu_acc");
         if (sensor_id >= 0) {
             secondary_imu_acc_adr_ = mj_model_->sensor_adr[sensor_id];
+        }
+
+        // 20260908添加，为了在sim中得到 torso的gyro
+        sensor_id = mj_name2id(mj_model_, mjOBJ_SENSOR, "torso_imu_gyro");
+        if (sensor_id >= 0) {
+            torso_imu_gyro_adr_ = mj_model_->sensor_adr[sensor_id];
         }
     }
 };
@@ -273,6 +283,11 @@ public:
         bmsstate->msg_.soc() = 100;
 
         secondary_imustate = std::make_unique<IMUState_t>("rt/secondary_imu");
+        torso_state_ = std::make_unique<IMUState_t>("rt/torso_state");
+        torso_body_id_ = mj_name2id(model, mjOBJ_BODY, "torso_link");
+        if (torso_body_id_ < 0) {
+            std::cerr << "G1Bridge: torso_link body not found; rt/torso_state disabled" << std::endl;
+        }
     }
 
     void run() override
@@ -312,6 +327,37 @@ public:
             secondary_imustate->unlockAndPublish();
         }
 
+        if (torso_state_ && torso_body_id_ >= 0 && torso_state_->trylock()) {
+            const int base = 4 * torso_body_id_;
+            torso_state_->msg_.quaternion()[0] = mj_data_->xquat[base + 0];
+            torso_state_->msg_.quaternion()[1] = mj_data_->xquat[base + 1];
+            torso_state_->msg_.quaternion()[2] = mj_data_->xquat[base + 2];
+            torso_state_->msg_.quaternion()[3] = mj_data_->xquat[base + 3];
+
+            const double w = torso_state_->msg_.quaternion()[0];
+            const double x = torso_state_->msg_.quaternion()[1];
+            const double y = torso_state_->msg_.quaternion()[2];
+            const double z = torso_state_->msg_.quaternion()[3];
+            torso_state_->msg_.rpy()[0] = atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y));
+            torso_state_->msg_.rpy()[1] = asin(2 * (w * y - z * x));
+            torso_state_->msg_.rpy()[2] = atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z));
+
+            // 20260908添加，为了在sim中得到 torso的gyro
+            if(torso_imu_gyro_adr_ >= 0) {
+                torso_state_->msg_.gyroscope()[0] = mj_data_->sensordata[torso_imu_gyro_adr_ + 0];
+                torso_state_->msg_.gyroscope()[1] = mj_data_->sensordata[torso_imu_gyro_adr_ + 1];
+                torso_state_->msg_.gyroscope()[2] = mj_data_->sensordata[torso_imu_gyro_adr_ + 2];
+            }else {
+                torso_state_->msg_.gyroscope()[0] = 0;
+                torso_state_->msg_.gyroscope()[1] = 0;
+                torso_state_->msg_.gyroscope()[2] = 0;
+            }
+
+
+
+            torso_state_->unlockAndPublish();
+        }
+
         // In practice, bmsstate is sent at a low frequency; here it is sent with the main loop
         bmsstate->unlockAndPublish();
     }
@@ -322,4 +368,6 @@ public:
 //    using IMUState_t = unitree::robot::RealTimePublisher<unitree_go::msg::dds_::IMUState_>;
     std::unique_ptr<BmsState_t> bmsstate;
     std::unique_ptr<IMUState_t> secondary_imustate;
+    std::unique_ptr<IMUState_t> torso_state_;
+    int torso_body_id_ = -1;
 };

@@ -28,7 +28,12 @@ State_TrafficLoco::State_TrafficLoco(int state_mode, std::string state_string)
 
 void State_TrafficLoco::enter()
 {
-    // 全身先用策略增益（状态统一设增益）
+    last_logged_step_ = 0;
+    pending_snapshot_ = {};
+
+    logger_.open(param::proj_dir / "logs",
+                 env->observation_manager->term_names());
+
     for (int i = 0; i < (int)env->robot->data.joint_stiffness.size(); ++i) {
         auto& m = lowcmd->msg_.motor_cmd()[i];
         m.kp() = env->robot->data.joint_stiffness[i];
@@ -37,7 +42,6 @@ void State_TrafficLoco::enter()
         m.tau() = 0;
     }
 
-    // 手臂可用 FixStand 手臂段增益（跟踪手势更稳）；若要完全统一也可用上面的策略增益
     auto fix_kp = param::config["FSM"]["FixStand"]["kp"].as<std::vector<float>>();
     auto fix_kd = param::config["FSM"]["FixStand"]["kd"].as<std::vector<float>>();
     std::vector<float> arm_kp, arm_kd;
@@ -64,6 +68,7 @@ void State_TrafficLoco::enter()
         env->reset();
         while (policy_thread_running) {
             env->step();
+            capture_policy_snapshot();
             std::this_thread::sleep_until(sleepTill);
             sleepTill += dt;
         }
@@ -76,23 +81,65 @@ void State_TrafficLoco::exit()
     if (policy_thread.joinable()) {
         policy_thread.join();
     }
+    logger_.close();
+}
+
+void State_TrafficLoco::capture_policy_snapshot()
+{
+    TrafficLocoLogSnapshot snapshot;
+    snapshot.step_id = env->episode_length;
+    snapshot.obs_terms = env->observation_manager->get_named_terms();
+    snapshot.policy_raw = env->action_manager->raw_actions();
+    snapshot.policy_processed = env->action_manager->processed_actions();
+
+    std::lock_guard<std::mutex> lock(log_mtx_);
+    pending_snapshot_.step_id = snapshot.step_id;
+    pending_snapshot_.obs_terms = std::move(snapshot.obs_terms);
+    pending_snapshot_.policy_raw = std::move(snapshot.policy_raw);
+    pending_snapshot_.policy_processed = std::move(snapshot.policy_processed);
+}
+
+void State_TrafficLoco::maybe_log_row()
+{
+    TrafficLocoLogSnapshot snapshot;
+    long step_id = 0;
+    {
+        std::lock_guard<std::mutex> lock(log_mtx_);
+        step_id = pending_snapshot_.step_id;
+        if (step_id <= last_logged_step_) {
+            return;
+        }
+        snapshot = pending_snapshot_;
+    }
+
+    snapshot.fsm_state = "TrafficLoco";
+    snapshot.arm_phase = arm_player_.arm_phase();
+    snapshot.arm_motion_name = arm_player_.current_motion_name();
+
+    if (!lowstate) {
+        return;
+    }
+
+    std::lock_guard<std::mutex> state_lock(lowstate->mutex_);
+    logger_.write_row(snapshot, *lowcmd, *lowstate);
+    last_logged_step_ = step_id;
 }
 
 void State_TrafficLoco::run()
 {
-    // 下肢：与 State_RLBase 相同
-    auto action = env->action_manager->processed_actions();
+    const auto q_des = env->action_manager->processed_actions();
     const auto& ids = env->robot->data.joint_ids_map;
     const auto& q0 = env->robot->data.default_joint_pos;
 
     for (int i = 0; i < (int)ids.size(); ++i) {
         lowcmd->msg_.motor_cmd()[(int)ids[i]].q() = q0[i];
     }
-    for (int i = 0; i < (int)action.size(); ++i) {
-        lowcmd->msg_.motor_cmd()[(int)ids[i]].q() = action[i];
+    for (int i = 0; i < (int)q_des.size(); ++i) {
+        lowcmd->msg_.motor_cmd()[(int)ids[i]].q() = q_des[i];
     }
 
-    // 上肢组件覆盖
     arm_player_.update();
     arm_player_.apply_to_cmd(*lowcmd);
+
+    maybe_log_row();
 }

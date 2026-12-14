@@ -12,6 +12,14 @@ std::vector<int> ArmMotionPlayer::DefaultG1ArmJointIds()
     return {15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28};
 }
 
+std::string ArmMotionPlayer::current_motion_name() const
+{
+    if (motions_.empty()) {
+        return "";
+    }
+    return motions_[current_idx_].name;
+}
+
 void ArmMotionPlayer::load_from_cfg(const YAML::Node& cfg, const std::string& log_tag)
 {
     log_tag_ = log_tag;
@@ -52,6 +60,7 @@ void ArmMotionPlayer::reset(const std::vector<float>& default_arm_q)
             log_tag_ + ": default_arm_q size mismatch, expect " +
             std::to_string(arm_dof()));
     }
+    default_arm_q_ = default_arm_q;
     hold_arm_q_ = default_arm_q;
     arm_q_ = default_arm_q;
     phase_ = Phase::Idle;
@@ -73,10 +82,9 @@ void ArmMotionPlayer::update()
         const float dur = motions_[current_idx_].duration();
 
         if (t >= dur) {
-            arm_q_ = motions_[current_idx_].frames.back();
-            hold_arm_q_ = arm_q_;
+            arm_q_ = default_arm_q_;
+            hold_arm_q_ = default_arm_q_;
             phase_ = Phase::Idle;
-            spdlog::info("{}: play '{}' done", log_tag_, motions_[current_idx_].name);
         } else {
             arm_q_ = sample_arm_q(t);
         }

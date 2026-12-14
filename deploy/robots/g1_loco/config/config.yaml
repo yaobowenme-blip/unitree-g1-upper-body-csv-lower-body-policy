@@ -138,14 +138,19 @@ FSM:
     motion_dt: 0.0666667
     arm_joint_ids: [15,16,17,18,19,20,21,22,23,24,25,26,27,28]
     motion_files:
-      - config/motions/gesture1_stop_seg000_f0057_f0147_pad30_core0087-0117.csv
+      # - config/motions/gesture1_stop_seg000_f0057_f0147_pad30_core0087-0117.csv
       - config/motions/gesture2_forward_seg000_f0157_f0272_pad30_core0187-0242.csv
-      - config/motions/gesture3_left_turn_seg000_f0280_f0410_pad30_core0310-0380.csv
-      - config/motions/gesture4_left_turn_waiting_seg000_f0407_f0516_pad30_core0437-0486.csv
-      - config/motions/gesture5_right_turn_seg000_f0542_f0676_pad30_core0572-0646.csv
-      - config/motions_2/gesture6_lane_changing_seg000_f0693_f0781_padL10R10_core0703-0771.csv
-      - config/motions/gesture7_slow_down_seg000_f0786_f0901_pad30_core0816-0871.csv
-      - config/motions/gesture8_pull_over_seg000_f0930_f1051_pad30_core0960-1021.csv
+      # - config/motions/gesture3_left_turn_seg000_f0280_f0410_pad30_core0310-0380.csv
+      # - config/motions/gesture4_left_turn_waiting_seg000_f0407_f0516_pad30_core0437-0486.csv
+      # - config/motions/gesture5_right_turn_seg000_f0542_f0676_pad30_core0572-0646.csv
+      # - config/motions_2/gesture6_lane_changing_seg000_f0693_f0781_padL10R10_core0703-0771.csv
+      # - config/motions/gesture7_slow_down_seg000_f0786_f0901_pad30_core0816-0871.csv
+      # - config/motions/gesture8_pull_over_seg000_f0930_f1051_pad30_core0960-1021.csv
+
+
+      # - config/gpt_test_gesture2/gesture2_forward_ik_f0157_f0272_v1.csv
+      - config/gesture_csv/gesture2_forward_20260827.csv
+      
   
   TrafficLoco:
     transitions:
@@ -156,12 +161,14 @@ FSM:
     motion_dt: 0.0666667
     arm_joint_ids: [15,16,17,18,19,20,21,22,23,24,25,26,27,28]
     motion_files:
-      - config/motions/gesture1_stop_seg000_f0057_f0147_pad30_core0087-0117.csv
-      - config/motions/gesture2_forward_seg000_f0157_f0272_pad30_core0187-0242.csv
-      - config/motions/gesture3_left_turn_seg000_f0280_f0410_pad30_core0310-0380.csv
-      - config/motions/gesture4_left_turn_waiting_seg000_f0407_f0516_pad30_core0437-0486.csv
-      - config/motions/gesture5_right_turn_seg000_f0542_f0676_pad30_core0572-0646.csv
-      - config/motions_2/gesture6_lane_changing_seg000_f0693_f0781_padL10R10_core0703-0771.csv
-      - config/motions/gesture7_slow_down_seg000_f0786_f0901_pad30_core0816-0871.csv
-      - config/motions/gesture8_pull_over_seg000_f0930_f1051_pad30_core0960-1021.csv
+      - config/gesture_csv/gesture1_stop_20260826.csv
+      - config/gesture_csv/gesture2_forward_20260827.csv
+      # - config/motions/gesture1_stop_seg000_f0057_f0147_pad30_core0087-0117.csv
+      # - config/motions/gesture2_forward_seg000_f0157_f0272_pad30_core0187-0242.csv
+      # - config/motions/gesture3_left_turn_seg000_f0280_f0410_pad30_core0310-0380.csv
+      # - config/motions/gesture4_left_turn_waiting_seg000_f0407_f0516_pad30_core0437-0486.csv
+      # - config/motions/gesture5_right_turn_seg000_f0542_f0676_pad30_core0572-0646.csv
+      # - config/motions_2/gesture6_lane_changing_seg000_f0693_f0781_padL10R10_core0703-0771.csv
+      # - config/motions/gesture7_slow_down_seg000_f0786_f0901_pad30_core0816-0871.csv
+      # - config/motions/gesture8_pull_over_seg000_f0930_f1051_pad30_core0960-1021.csv
 

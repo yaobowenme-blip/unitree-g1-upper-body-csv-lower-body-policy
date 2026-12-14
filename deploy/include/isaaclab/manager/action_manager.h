@@ -75,6 +75,16 @@ public:
         return actions;
     }
 
+    std::vector<float> raw_actions()
+    {
+        std::vector<float> actions;
+        for (auto& term : _terms) {
+            auto term_action = term->raw_actions();
+            actions.insert(actions.end(), term_action.begin(), term_action.end());
+        }
+        return actions;
+    }
+
     void process_action(std::vector<float> action)
     {
         _action = action;

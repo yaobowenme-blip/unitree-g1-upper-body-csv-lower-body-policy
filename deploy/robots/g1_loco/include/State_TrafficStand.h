@@ -2,6 +2,7 @@
 
 #include "FSM/FSMState.h"
 #include "ArmMotionPlayer.h"
+#include "TrafficLocoLogger.h"
 
 #include <string>
 #include <vector>
@@ -13,10 +14,12 @@ public:
 
     void enter() override;
     void run() override;
-    void exit() override {}
+    void exit() override;
 
 private:
     ArmMotionPlayer arm_player_;
+    TrafficLocoLogger logger_;
+    long step_id_ = 0;
     std::vector<float> stand_q_;
     std::vector<float> kp_, kd_;
 
@@ -24,4 +27,3 @@ private:
 };
 
 REGISTER_FSM(State_TrafficStand)
-

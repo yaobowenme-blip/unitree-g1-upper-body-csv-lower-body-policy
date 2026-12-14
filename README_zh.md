@@ -46,12 +46,22 @@ python scripts/train.py Unitree-G1-Flat --env.scene.num-envs=4096
 
 python scripts/train.py Unitree-G1-12Dof-Flat --env.scene.num-envs=4096
 
+python scripts/train.py Unitree-G1-12Dof-Traffic-Flat --env.scene.num-envs=4096 
+
 python scripts/train.py Unitree-G1-12Dof-Flat \
   --agent.resume True \
   --agent.load-run 2026-07-20_19-14-49 \
   --agent.load-checkpoint model_10000.pt \
   --agent.max-iterations 20000 \
   --env.scene.num-envs 4096
+
+
+python scripts/train.py Unitree-G1-12Dof-Traffic-Flat \
+  --env.scene.num-envs=4096 \
+  --agent.resume True \
+  --agent.load-run g1_12dof_0727 \
+  --agent.load-checkpoint model_30000.pt \
+  --agent.max-iterations 20000
 ```
 
 多 GPU 训练：使用 --gpu-ids 扩展到多块 GPU：
@@ -134,7 +144,9 @@ python scripts/train.py Unitree-G1-Tracking-No-State-Estimation --motion_file=sr
 ```bash
 python scripts/play.py Unitree-G1-Flat --checkpoint_file=logs/rsl_rl/g1_velocity/2026-07-08_08-03-35/model_10000.pt
 
-python scripts/play_keyboard.py Unitree-G1-12Dof-Flat --checkpoint_file=logs/rsl_rl/g1_12dof_velocity/2026-07-22_15-30-48/model_30000.pt
+python scripts/play_keyboard.py Unitree-G1-12Dof-Flat --checkpoint_file=logs/rsl_rl/g1_12dof_velocity/2026-07-27_19-06-25/model_30000.pt
+
+python scripts/play_keyboard.py Unitree-G1-12Dof-Traffic-Flat --checkpoint_file=logs/rsl_rl/g1_12dof_traffic_velocity/2026-08-11_15-03-37/model_200.pt
 
 2026-07-20_19-14-49
 
@@ -248,6 +260,13 @@ cd deploy/robots/g1/build
 
 cd deploy/robots/g1_loco/build
 ./g1_ctrl_loco --network=lo
+
+cd deploy/robots/g1_loco_traffic/build
+./g1_ctrl_loco_traffic --network lo   # sim 同 g1_loco
+
+cd deploy/robots/g1_loco_traffic_waist/build
+./g1_ctrl_loco_traffic_waist --network lo   # sim 同 g1_loco
+
 ```
 
 ## 4.5.2 实物部署

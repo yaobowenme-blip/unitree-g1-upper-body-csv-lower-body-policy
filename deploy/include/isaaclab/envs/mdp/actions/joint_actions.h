@@ -25,6 +25,7 @@ public:
         }
         _raw_actions.resize(_action_dim, 0.0f);
         _processed_actions.resize(_action_dim, 0.0f);
+        _ema_actions.resize(_action_dim, 0.0f);
         if(!cfg["scale"].IsNull()) {
             _scale = cfg["scale"].as<std::vector<float>>();
         }
@@ -34,18 +35,44 @@ public:
         if(!cfg["clip"].IsNull()) {
             _clip = cfg["clip"].as<std::vector<std::vector<float> >>();
         }
+        // Deploy 1st-order EMA on policy action before scale/offset.
+        // a_f = (1-α) a_f + α a. Used only when action_ema_enable is true (or
+        // omitted) AND α>0. last_action obs uses action_manager->action()
+        // (unfiltered). raw_actions() stays unfiltered; processed uses filter.
+        if (cfg["action_ema_enable"] && !cfg["action_ema_enable"].IsNull()) {
+            _ema_enable = cfg["action_ema_enable"].as<bool>();
+        }
+        if (cfg["action_ema_alpha"] && !cfg["action_ema_alpha"].IsNull()) {
+            _ema_alpha = cfg["action_ema_alpha"].as<float>();
+        }
     }
 
     virtual void process_actions(std::vector<float> actions)
     {
-        // TODO: modify action by joint_ids
+        // Always keep network output unfiltered for raw_actions() / logging.
         _raw_actions = actions;
+
+        const bool use_ema = _ema_enable && (_ema_alpha > 0.0f);
+        const std::vector<float>* src = &_raw_actions;
+        if (use_ema) {
+            if (!_ema_initialized) {
+                _ema_actions = actions;
+                _ema_initialized = true;
+            } else {
+                const float one_minus = 1.0f - _ema_alpha;
+                for (int i = 0; i < _action_dim; ++i) {
+                    _ema_actions[i] = one_minus * _ema_actions[i] + _ema_alpha * actions[i];
+                }
+            }
+            src = &_ema_actions;
+        }
+
         for(int i(0); i<_action_dim; ++i)
         {
             if(!_scale.empty()) {
-                _processed_actions[i] = _raw_actions[i] * _scale[i];
+                _processed_actions[i] = (*src)[i] * _scale[i];
             } else {
-                _processed_actions[i] = _raw_actions[i];
+                _processed_actions[i] = (*src)[i];
             }
             if(!_offset.empty()) {
                 _processed_actions[i] += _offset[i];
@@ -78,6 +105,9 @@ public:
     void reset()
     {
         _raw_actions.assign(_action_dim, 0.0f);
+        _processed_actions.assign(_action_dim, 0.0f);
+        _ema_actions.assign(_action_dim, 0.0f);
+        _ema_initialized = false;
     }
 
 protected:
@@ -86,10 +116,15 @@ protected:
 
     std::vector<float> _raw_actions;
     std::vector<float> _processed_actions;
+    std::vector<float> _ema_actions;
 
     std::vector<float> _scale;
     std::vector<float> _offset;
     std::vector<std::vector<float> > _clip;
+
+    bool _ema_enable = true;  // when true, α>0 enables filter (g1_loco_traffic compatible)
+    float _ema_alpha = 0.0f;
+    bool _ema_initialized = false;
 };
 
 

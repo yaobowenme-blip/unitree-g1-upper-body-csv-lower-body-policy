@@ -8,7 +8,8 @@
 | `v2-arms-down` | 2026-07-28 | 上肢下垂与小碎步 | 保留本版和上一版 ONNX。原记录注明 play 和部署仿真跑通。 |
 | `v3-arm-csv` | 2026-08-06 至 07 | 部署中播放上肢 CSV | 部署配置引用八个上肢 CSV。原记录注明用悬挂模式验证上肢动作。 |
 | `v4-arm-component` | 2026-08-11 | 上肢动作组件与下肢策略联动 | 加入 ArmMotionPlayer 和联动状态。原记录注明联动时机器人会倒。 |
+| `v5-four-gestures` | 2026-09-20 | 带腰部的四动作部署快照 | 部署默认使用 policy_0918_(1234)_30000.onnx。配置同时列出五个 CSV。 |
 
-本提交来源为当时项目工作区中的 `backup/unitree_rl_mjlab_lower-locomotion_deploy+policy下肢走路_上肢动作+上肢动作为组件/unitree_rl_mjlab_lower-locomotion`。
+本提交来源为当时项目工作区中的 `unitree_rl_mjlab_lower-locomotion_4个动作.zip`。
 
 仓库保留各阶段的项目源码、许可证、必要的资源、上肢 CSV 和部署 ONNX。生成的训练和部署日志、编辑器缓存、构建目录及录屏保存在原来的备份中。原记录中的仿真与实机结果来自历史记录。

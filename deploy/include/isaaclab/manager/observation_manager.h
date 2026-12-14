@@ -58,6 +58,24 @@ public:
         return obs_map;
     }
 
+    std::unordered_map<std::string, std::vector<float>> get_named_terms() const
+    {
+        std::unordered_map<std::string, std::vector<float>> out;
+        for (const auto& group : group_obs_term_cfgs_) {
+            const auto& names = group_obs_term_names_.at(group.first);
+            const auto& terms = group.second;
+            for (size_t i = 0; i < terms.size(); ++i) {
+                out[names[i]] = terms[i].get();
+            }
+        }
+        return out;
+    }
+
+    const std::unordered_map<std::string, std::vector<std::string>>& term_names() const
+    {
+        return group_obs_term_names_;
+    }
+
 
 
     const std::vector<float> compute_group(const std::string& group_name)
@@ -97,19 +115,21 @@ protected:
         // check whether have multiple input
         bool only_one_input = this->cfg.begin()->second["params"].IsDefined(); // trick to check
         if(only_one_input) {
-            group_obs_term_cfgs_["obs"] = _prepare_group_terms(this->cfg); // default group name
+            group_obs_term_cfgs_["obs"] = _prepare_group_terms(this->cfg, "obs");
         } else {
             for(auto group = this->cfg.begin(); group != this->cfg.end(); ++group)
             {
                 auto group_name = group->first.as<std::string>();
-                group_obs_term_cfgs_[group_name] = _prepare_group_terms(group->second);
+                group_obs_term_cfgs_[group_name] = _prepare_group_terms(group->second, group_name);
             }
         }
     }
 
-    std::vector<ObservationTermCfg> _prepare_group_terms(const YAML::Node & group_cfg)
+    std::vector<ObservationTermCfg> _prepare_group_terms(const YAML::Node & group_cfg,
+                                                         const std::string& group_name)
     {
         std::vector<ObservationTermCfg> terms;
+        std::vector<std::string> names;
         bool scale_first = false; // isaaclab default: clip first
         for(auto it = group_cfg.begin(); it != group_cfg.end(); ++it)
         {
@@ -148,7 +168,9 @@ protected:
             term_cfg.reset(obs);
 
             terms.push_back(term_cfg);
+            names.push_back(term_name);
         }
+        group_obs_term_names_[group_name] = std::move(names);
         return terms;
     }
 
@@ -160,6 +182,7 @@ protected:
 
 private:
     std::unordered_map<std::string, std::vector<ObservationTermCfg>> group_obs_term_cfgs_;
+    std::unordered_map<std::string, std::vector<std::string>> group_obs_term_names_;
 };
 
 };

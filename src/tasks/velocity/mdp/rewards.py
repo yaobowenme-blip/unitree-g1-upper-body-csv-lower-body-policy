@@ -408,21 +408,119 @@ class variable_posture:
 
 
 def stand_still(
-        env: ManagerBasedRlEnv,
-        command_name: str,
-        command_threshold: float = 0.1,
-        asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG
+  env: ManagerBasedRlEnv,
+  command_name: str,
+  command_threshold: float = 0.1,
+  asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
-    asset: Entity = env.scene[asset_cfg.name]
-    diff_angle = asset.data.joint_pos[:, asset_cfg.joint_ids] - asset.data.default_joint_pos[:, asset_cfg.joint_ids]
-    reward = torch.sum(torch.square(diff_angle), dim=1)
-    if command_name is not None:
-        command = env.command_manager.get_command(command_name)
-        if command is not None:
-            linear_norm = torch.norm(command[:, :2], dim=1)
-            angular_norm = torch.abs(command[:, 2])
-            total_command = linear_norm + angular_norm
-            scale = (total_command <= command_threshold).float()
-            reward *= scale
-    return reward
+  asset: Entity = env.scene[asset_cfg.name]
 
+  # Position penalty (unchanged return path).
+  diff_angle = (
+    asset.data.joint_pos[:, asset_cfg.joint_ids]
+    - asset.data.default_joint_pos[:, asset_cfg.joint_ids]
+  )
+  reward = torch.sum(torch.square(diff_angle), dim=1)
+
+  # Logging-only: leg joint-velocity raw penalty (does not affect reward).
+  joint_vel = asset.data.joint_vel[:, asset_cfg.joint_ids]
+  vel_penalty_raw = torch.sum(torch.square(joint_vel), dim=1)
+  vel_norm = torch.sqrt(vel_penalty_raw)
+
+  # Mode-specific stand_vel stats (traffic mode, not cmd gate). Logging only.
+  _log_stand_vel_by_traffic_mode(env, vel_penalty_raw, vel_norm)
+
+  if command_name is not None:
+    command = env.command_manager.get_command(command_name)
+    if command is not None:
+      linear_norm = torch.norm(command[:, :2], dim=1)
+      angular_norm = torch.abs(command[:, 2])
+      total_command = linear_norm + angular_norm
+
+      active_mask = total_command <= command_threshold
+      scale = active_mask.float()
+      reward *= scale
+
+      log = env.extras.setdefault("log", {})
+      # Only stats over gate-active envs.
+      if torch.any(active_mask):
+        active_vel_penalty = vel_penalty_raw[active_mask]
+        log["Metrics/stand_vel_raw_active_mean"] = active_vel_penalty.mean()
+        log["Metrics/stand_vel_raw_active_max"] = active_vel_penalty.max()
+        log["Metrics/stand_vel_raw_active_p95"] = torch.quantile(
+          active_vel_penalty, 0.95
+        )
+        # More intuitive: ||qd|| = sqrt(sum(qd^2))
+        active_vel_norm = torch.sqrt(active_vel_penalty)
+        log["Metrics/stand_vel_norm_active_mean"] = active_vel_norm.mean()
+        log["Metrics/stand_vel_norm_active_p95"] = torch.quantile(
+          active_vel_norm, 0.95
+        )
+
+      log["Metrics/stand_vel_active_ratio"] = active_mask.float().mean()
+
+  return reward
+
+
+def _log_stand_vel_by_traffic_mode(
+  env: ManagerBasedRlEnv,
+  raw: torch.Tensor,
+  norm: torch.Tensor,
+) -> None:
+  """Log per-traffic-mode leg vel stats. No effect on reward.
+
+  Uses ``env._traffic_loco_controller.mode`` (stand_default / traffic_gesture).
+  Skips a mode entirely when that batch has no samples (no NaN writes).
+  """
+  ctrl = getattr(env, "_traffic_loco_controller", None)
+  if ctrl is None:
+    return
+
+  # Local import avoids circular import with traffic_loco_events.
+  from src.tasks.velocity.mdp.traffic_loco_events import (
+    MODE_STAND_DEFAULT,
+    MODE_TRAFFIC_GESTURE,
+  )
+
+  mode = ctrl.mode
+  log = env.extras.setdefault("log", {})
+  for mode_id, name in (
+    (MODE_TRAFFIC_GESTURE, "traffic_gesture"),
+    (MODE_STAND_DEFAULT, "stand_default"),
+  ):
+    mask = mode == mode_id
+    if not torch.any(mask):
+      continue
+    raw_m = raw[mask]
+    norm_m = norm[mask]
+    log[f"Metrics/{name}/stand_vel_raw_mean"] = raw_m.mean()
+    log[f"Metrics/{name}/stand_vel_raw_p95"] = torch.quantile(raw_m, 0.95)
+    log[f"Metrics/{name}/stand_vel_norm_mean"] = norm_m.mean()
+    log[f"Metrics/{name}/stand_vel_norm_p95"] = torch.quantile(norm_m, 0.95)
+
+
+# 2026-09-04: 添加 joint velocity 奖励，在机器人保持站立姿态时，抑制高频震荡
+def stand_still_joint_vel(
+  env: ManagerBasedRlEnv,
+  command_name: str,
+  command_threshold: float = 0.1,
+  asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+  """Penalize joint velocity when commanded speed is near zero.
+
+  Penalty: sum(joint_vel ** 2) over ``asset_cfg.joint_ids``.
+  Gating matches ``stand_still``: active only when
+  ``||cmd_xy|| + |cmd_yaw| <= command_threshold``.
+  """
+  asset: Entity = env.scene[asset_cfg.name]
+  joint_vel = asset.data.joint_vel[:, asset_cfg.joint_ids]
+  reward = torch.sum(torch.square(joint_vel), dim=1)
+  if command_name is not None:
+    command = env.command_manager.get_command(command_name)
+    if command is not None:
+      linear_norm = torch.norm(command[:, :2], dim=1)
+      angular_norm = torch.abs(command[:, 2])
+      total_command = linear_norm + angular_norm
+      scale = (total_command <= command_threshold).float()
+      reward *= scale
+  return reward

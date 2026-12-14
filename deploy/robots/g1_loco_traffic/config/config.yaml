@@ -1,0 +1,144 @@
+Logging:
+  enabled: true
+  write_meta: true
+  write_segmented_track: true
+  write_slim_track: true
+  write_waist_log: true
+  write_pelvis_log: true
+  write_torso_log: true
+  write_target_csv_hold: true
+  write_traffic_loco_debug: false
+  write_leg_log: true
+  leg_post_max_s: 5.0
+  torso_topic: "rt/torso_state"  # rt/secondary_imu
+  torso_log_mode: "sim_only"
+  segment_debounce_s: 0.25
+
+FSM:
+  _:
+    Passive:
+      id: 1
+    FixStand:
+      id: 2
+    Velocity:
+      id: 3
+      type: Velocity
+    LocoTraffic:
+      id: 4
+      type: LocoTraffic
+    ArmPreview:
+      id: 5
+      type: ArmPreview
+
+  Passive:
+    transitions:
+      FixStand: LT + up.on_pressed
+    mode: [
+      1,1,1,1,1,1,
+      1,1,1,1,1,1,
+      1,1,1,
+      1,1,1,1,1,1,1,
+      1,1,1,1,1,1,1,
+    ]
+    kd: [
+      3,3,3,3,3,3,
+      3,3,3,3,3,3,
+      3,3,3,
+      3,3,3,3,3,3,3,
+      3,3,3,3,3,3,3,
+    ]
+
+  FixStand:
+    transitions:
+      Passive: LT + B.on_pressed
+      Velocity: RT + A.on_pressed
+      LocoTraffic: RB + X.on_pressed
+      ArmPreview: RB + Y.on_pressed
+    kp: [
+      100,100,100,150,40,40,
+      100,100,100,150,40,40,
+      200,200,200,
+      40,40,40,40,40,40,40,
+      40,40,40,40,40,40,40,
+    ]
+    kd: [
+      2,2,2,4,2,2,
+      2,2,2,4,2,2,
+      5,5,5,
+      10,10,10,10,2,2,2,
+      10,10,10,10,2,2,2,
+    ]
+    ts: [0, 2]
+    qs: [
+      [],
+      [ -0.1, 0,0,0.3,-0.2,0,
+        -0.1, 0,0,0.3,-0.2,0,
+        0, 0, 0,
+        0,0.18,0,1.4,0,0,0,
+        0,-0.18,0,1.4,0,0,0
+      ]
+    ]
+
+  Velocity:
+    transitions:
+      Passive: LT + B.on_pressed
+      FixStand: RT + A.on_pressed
+    # policy_0828_forward: 新训练模式
+    # policy_0902_forward_30000 ： 3万次结果； 修改 waist pitch 和 roll的 kp kd， pitch(50/2.4) roll(42.75/2.2)
+    # policy_0902_forward_15000
+    # policy_0902_forward_20000
+    # policy_0902_forward_25000
+    # policy_0904_forward_30000 : 添加 joint velocity 奖励(惩罚)， weight = -0.005
+    # policy_0909_forward_30000 : 在 0828基础上 修改 waist 三个关节的kp kd 均为 200/5 
+    # policy_0911_forward_31400 : 在0909基础上 对 action 增加低通滤波器 alpha = 0.4
+    policy_onnx: config/policy/loco_traffic/v0/exported/policy_0911_forward_31400.onnx
+    deploy_params: config/policy/loco_traffic/v0/params/deploy.yaml
+    vel_cmd_source: xbox
+    # vel_cmd_source: config
+    # vel_cmd_fixed: [0.5, 0.0, 0.0]
+
+  LocoTraffic:
+    transitions:
+      Passive: LT + B.on_pressed
+      FixStand: RT + A.on_pressed
+    policy_onnx: config/policy/loco_traffic/v0/exported/policy_0911_forward_31400.onnx
+    deploy_params: config/policy/loco_traffic/v0/params/deploy.yaml
+    vel_cmd_source: xbox
+    motion_dt: 0.02
+    arm_joint_ids: [15,16,17,18,19,20,21,22,23,24,25,26,27,28]
+    motion_files:
+      - config/gesture_csv/gesture1_stop_20260826.csv
+      # - config/gesture_csv/gesture1_stop_1.2_20260907.csv
+      # - config/gesture_csv/gesture2_forward_20260827.csv
+
+  ArmPreview:
+    transitions:
+      Passive: LT + B.on_pressed
+      FixStand: RT + A.on_pressed
+    stand_pos:
+      [ -0.1, 0,0,0.3,-0.2,0,
+        -0.1, 0,0,0.3,-0.2,0,
+        0, 0, 0,
+        0,0.18,0,1.4,0,0,0,
+        0,-0.18,0,1.4,0,0,0
+      ]
+    kp: [
+      100,100,100,150,40,40,
+      100,100,100,150,40,40,
+      400,400,400,
+      40,40,40,40,40,40,40,
+      40,40,40,40,40,40,40,
+    ]
+    kd: [
+      2,2,2,4,2,2,
+      2,2,2,4,2,2,
+      5,5,5,
+      10,10,10,10,2,2,2,
+      10,10,10,10,2,2,2,
+    ]
+    motion_dt: 0.02
+    arm_joint_ids: [15,16,17,18,19,20,21,22,23,24,25,26,27,28]
+    motion_files:
+      - config/gesture_csv/gesture1_stop_20260826.csv
+      # - config/gesture_csv/gesture1_stop_1.2_20260907.csv
+      - config/gesture_csv/gesture2_forward_20260827.csv
