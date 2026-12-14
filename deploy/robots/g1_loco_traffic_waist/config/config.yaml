@@ -92,7 +92,8 @@ FSM:
       # policy_0916_stop_forward_30000  auto csv stop forward
       # policy_0917_(123)_30000 auto csv 三个动作
       # policy_0918_(1234)_30000 auto csv 四个动作
-    policy_onnx: config/policy/loco_traffic_waist/v0/exported/policy_0918_(1234)_30000.onnx
+      # policy_0920_(12345)_30000 auto csv 五个动作
+    policy_onnx: config/policy/loco_traffic_waist/v0/exported/policy_0920_(12345)_30000.onnx
     deploy_params: config/policy/loco_traffic_waist/v0/params/deploy.yaml
     vel_cmd_source: xbox
 
@@ -101,7 +102,7 @@ FSM:
     transitions:
       Passive: LT + B.on_pressed
       FixStand: RT + A.on_pressed
-    policy_onnx: config/policy/loco_traffic_waist/v0/exported/policy_0918_(1234)_30000.onnx
+    policy_onnx: config/policy/loco_traffic_waist/v0/exported/policy_0920_(12345)_30000.onnx
     deploy_params: config/policy/loco_traffic_waist/v0/params/deploy.yaml
     vel_cmd_source: xbox
     motion_dt: 0.02

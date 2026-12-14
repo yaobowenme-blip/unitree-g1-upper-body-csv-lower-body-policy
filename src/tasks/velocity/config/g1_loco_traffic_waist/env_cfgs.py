@@ -149,6 +149,8 @@ def unitree_g1_loco_traffic_waist_rough_env_cfg(
 
   cfg.observations["critic"].terms["foot_height"].params["asset_cfg"].site_names = site_names
   cfg.events["foot_friction"].params["asset_cfg"].geom_names = geom_names
+  # Ice-like trial: was (0.3, 1.6) in base velocity cfg. Lower to see slip.
+  cfg.events["foot_friction"].params["ranges"] = (0.1, 0.3)
   cfg.events["base_com"].params["asset_cfg"].body_names = ("torso_link",)
 
   del cfg.observations["actor"].terms["height_scan"]

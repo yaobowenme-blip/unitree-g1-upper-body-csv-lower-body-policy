@@ -3,6 +3,9 @@ project(g1_controller)
 
 set(CMAKE_CXX_STANDARD 17)
 
+list(APPEND CMAKE_PREFIX_PATH "/opt/unitree_robotics/lib/cmake")
+find_package(unitree_sdk2 REQUIRED)
+
 find_package(Boost REQUIRED COMPONENTS program_options)
 find_package(yaml-cpp REQUIRED)
 find_package(ZLIB REQUIRED)
@@ -17,6 +20,8 @@ include_directories(
   /usr/include/eigen3
   /usr/local/include/ddscxx
   /usr/local/include/iceoryx/v2.0.2
+  /opt/unitree_robotics/include
+  /opt/unitree_robotics/include/ddscxx
   include
   ${ONNXRUNTIME_DIR}/include
   ${PROJECT_SOURCE_DIR}/../../include/

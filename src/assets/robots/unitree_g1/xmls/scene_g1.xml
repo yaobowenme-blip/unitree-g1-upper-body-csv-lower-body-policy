@@ -84,6 +84,13 @@
                   <geom size="0.005" pos="-0.05 -0.025 -0.03" rgba="0.2 0.2 0.2 1"/>
                   <geom size="0.005" pos="0.12 0.03 -0.03" rgba="0.2 0.2 0.2 1"/>
                   <geom size="0.005" pos="0.12 -0.03 -0.03" rgba="0.2 0.2 0.2 1"/>
+
+                  <!--20260921 模仿冰雪摩擦系数-->
+                  <!-- <geom size="0.005" pos="-0.05 0.025 -0.03" rgba="0.2 0.2 0.2 1" friction="0.2 0.005 0.0001" condim="3"/>
+                  <geom size="0.005" pos="-0.05 -0.025 -0.03" rgba="0.2 0.2 0.2 1" friction="0.2 0.005 0.0001" condim="3"/>
+                  <geom size="0.005" pos="0.12 0.03 -0.03" rgba="0.2 0.2 0.2 1" friction="0.2 0.005 0.0001" condim="3"/>
+                  <geom size="0.005" pos="0.12 -0.03 -0.03" rgba="0.2 0.2 0.2 1" friction="0.2 0.005 0.0001" condim="3"/> -->
+
                 </body>
               </body>
             </body>
@@ -123,6 +130,12 @@
                   <geom size="0.005" pos="-0.05 -0.025 -0.03" rgba="0.2 0.2 0.2 1"/>
                   <geom size="0.005" pos="0.12 0.03 -0.03" rgba="0.2 0.2 0.2 1"/>
                   <geom size="0.005" pos="0.12 -0.03 -0.03" rgba="0.2 0.2 0.2 1"/>
+
+                  <!--20260921 模仿冰雪摩擦系数-->
+                  <!-- <geom size="0.005" pos="-0.05 0.025 -0.03" rgba="0.2 0.2 0.2 1" friction="0.2 0.005 0.0001" condim="3"/>
+                  <geom size="0.005" pos="-0.05 -0.025 -0.03" rgba="0.2 0.2 0.2 1" friction="0.2 0.005 0.0001" condim="3"/>
+                  <geom size="0.005" pos="0.12 0.03 -0.03" rgba="0.2 0.2 0.2 1" friction="0.2 0.005 0.0001" condim="3"/>
+                  <geom size="0.005" pos="0.12 -0.03 -0.03" rgba="0.2 0.2 0.2 1" friction="0.2 0.005 0.0001" condim="3"/> -->
                 </body>
               </body>
             </body>
@@ -387,5 +400,8 @@
   <worldbody>
     <light pos="1 0 3.5" dir="0 0 -1" directional="true"/>
     <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+
+    <!-- 20260921 模仿冰雪摩擦系数 -->
+    <!-- <geom name="floor" size="0 0 0.05" type="plane" material="groundplane" friction="0.2 0.005 0.0001" condim="3" /> -->
   </worldbody>
 </mujoco>
